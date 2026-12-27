@@ -1,0 +1,63 @@
+services:
+  db:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+      - ./db/schema.js:/docker-entrypoint-initdb.d/01-schema.js:ro
+      - ./db/seed.js:/docker-entrypoint-initdb.d/02-seed.js:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --eval \"if (db.getSiblingDB('medcare').usuarios.countDocuments() !== 2) quit(1)\""]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    networks:
+      - medcare
+
+  redis:
+    image: redis:7
+    restart: unless-stopped
+    user: "999:999"
+    entrypoint: []
+    command: ["redis-server", "--protected-mode", "no", "--save", "", "--appendonly", "no", "--enable-protected-configs", "yes"]
+    volumes:
+      - ssh_keys:/home/www/.ssh
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks:
+      - medcare
+
+  web:
+    build:
+      context: .
+      dockerfile: app/Dockerfile
+    hostname: web01
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      MONGO_URL: ${MONGO_URL:-mongodb://db:27017}
+      SESSION_SECRET: ${SESSION_SECRET:-medcare-dev-secret}
+    ports:
+      - "${HTTP_PORT:-8080}:3000"
+      - "${SSH_PORT:-2222}:22"
+    volumes:
+      - ssh_keys:/home/www/.ssh
+      - ./files/srv:/srv:ro
+      - ./files/backup:/var/backups:ro
+    networks:
+      - medcare
+
+volumes:
+  mongo_data:
+  ssh_keys:
+
+networks:
+  medcare:
+    driver: bridge

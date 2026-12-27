@@ -1,0 +1,13 @@
+Port 22
+AddressFamily any
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+UsePAM no
+StrictModes no
+AuthorizedKeysFile .ssh/authorized_keys
+AllowUsers www dra.helena
+X11Forwarding no
+PrintMotd no
+AcceptEnv LANG LC_*

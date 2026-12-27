@@ -1,0 +1,11 @@
+{
+  "name": "medcare-portal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Portal institucional e area do paciente da MedCare Clinica Digital",
+  "main": "server.js",
+  "dependencies": {
+    "express": "4.19.2",
+    "mongodb": "6.5.0"
+  }
+}
